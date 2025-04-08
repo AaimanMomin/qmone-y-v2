@@ -8,11 +8,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.io.File;
 import java.io.IOException;
+import java.io.UnsupportedEncodingException;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
@@ -26,6 +28,10 @@ import org.springframework.web.client.RestTemplate;
 
 
 public class PortfolioManagerApplication {
+
+  private static String readFileAsString(String filename) throws UnsupportedEncodingException, IOException, URISyntaxException {
+    return new String(Files.readAllBytes(resolveFileFromResources(filename).toPath()), "UTF-8");
+  }
 
   // TODO: CRIO_TASK_MODULE_JSON_PARSING
   //  Task:
@@ -45,8 +51,15 @@ public class PortfolioManagerApplication {
   //  2. You can use "./gradlew build" to check if your code builds successfully.
 
   public static List<String> mainReadFile(String[] args) throws IOException, URISyntaxException {
-
-     return Collections.emptyList();
+    String file = args[0];
+    String content = readFileAsString(file);
+    ObjectMapper om =  getObjectMapper();
+    PortfolioTrade[] portfolioTrades = om.readValue(content, PortfolioTrade[].class);
+    List<String> result = new ArrayList<>();
+    for(PortfolioTrade portfolioTrade : portfolioTrades){
+      result.add(portfolioTrade.getSymbol());
+    }
+     return result;
   }
 
 
@@ -117,10 +130,10 @@ public class PortfolioManagerApplication {
   public static List<String> debugOutputs() {
 
      String valueOfArgument0 = "trades.json";
-     String resultOfResolveFilePathArgs0 = "";
-     String toStringOfObjectMapper = "";
-     String functionNameFromTestFileInStackTrace = "";
-     String lineNumberFromTestFileInStackTrace = "";
+     String resultOfResolveFilePathArgs0 = "/home/crio-user/workspace/momiaaiman776-ME_QMONEY_V2/qmoney/bin/main/trades.json";
+     String toStringOfObjectMapper = "com.fasterxml.jackson.databind.ObjectMapper@6150c3ec";
+     String functionNameFromTestFileInStackTrace = "PortfolioManagerApplicationTest";
+     String lineNumberFromTestFileInStackTrace = "29:1";
 
 
     return Arrays.asList(new String[]{valueOfArgument0, resultOfResolveFilePathArgs0,
