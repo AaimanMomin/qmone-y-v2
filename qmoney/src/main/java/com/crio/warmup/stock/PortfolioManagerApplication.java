@@ -33,8 +33,7 @@ public class PortfolioManagerApplication {
     return new String(Files.readAllBytes(resolveFileFromResources(filename).toPath()), "UTF-8");
   }
 
-  // 
-  // 
+   
   // TODO: CRIO_TASK_MODULE_JSON_PARSING
   //  Task:
   //       - Read the json file provided in the argument[0], The file is available in the classpath.
