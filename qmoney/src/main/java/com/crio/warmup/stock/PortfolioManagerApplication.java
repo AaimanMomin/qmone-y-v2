@@ -29,6 +29,8 @@ import org.springframework.web.client.RestTemplate;
 
 public class PortfolioManagerApplication {
 
+  private static String token = "3bb82ac1aacd7503b2bd142f9c65ade7b5249b49";
+
   private static String readFileAsString(String filename) throws UnsupportedEncodingException, IOException, URISyntaxException {
     return new String(Files.readAllBytes(resolveFileFromResources(filename).toPath()), "UTF-8");
   }
@@ -52,10 +54,7 @@ public class PortfolioManagerApplication {
   //  2. You can use "./gradlew build" to check if your code builds successfully.
 
   public static List<String> mainReadFile(String[] args) throws IOException, URISyntaxException {
-    String file = args[0];
-    String content = readFileAsString(file);
-    ObjectMapper om =  getObjectMapper();
-    PortfolioTrade[] portfolioTrades = om.readValue(content, PortfolioTrade[].class);
+    List<PortfolioTrade> portfolioTrades = readTradesFromJson(args[0]);
     List<String> result = new ArrayList<>();
     for(PortfolioTrade portfolioTrade : portfolioTrades){
       result.add(portfolioTrade.getSymbol());
@@ -72,6 +71,13 @@ public class PortfolioManagerApplication {
 
 
 
+
+
+
+
+  // TODO: CRIO_TASK_MODULE_REST_API
+  //  Find out the closing price of each stock on the end_date and return the list
+  //  of all symbols in ascending order by its close value on end date.
 
   // Note:
   // 1. You may have to register on Tiingo to get the api_token.
@@ -145,17 +151,52 @@ public class PortfolioManagerApplication {
 
   // Note:
   // Remember to confirm that you are getting same results for annualized returns as in Module 3.
+  public static List<String> mainReadQuotes(String[] args) throws IOException, URISyntaxException {
+    List<PortfolioTrade> trades = readTradesFromJson(args[0]);
+    LocalDate endDate = LocalDate.parse(args[1]);
+    RestTemplate restTemplate = new RestTemplate();
+
+    List<TotalReturnsDto> dtos = new ArrayList<>();
+    for(PortfolioTrade trade : trades){
+      String url = prepareUrl(trade, endDate, token);
+      TiingoCandle[] candles = restTemplate.getForObject(url,TiingoCandle[].class);
+      Double priceOnEndDate = candles[candles.length -1].getClose();
+      TotalReturnsDto dto = new TotalReturnsDto(trade.getSymbol(), priceOnEndDate);
+      dtos.add(dto);
+    }
+
+    Collections.sort(dtos);
+    List<String> sortedSymbols = new ArrayList<>();
+    for(TotalReturnsDto dto : dtos){
+      sortedSymbols.add(dto.getSymbol());
+    }
+     return sortedSymbols;
+  }
+
+  // TODO:
+  //  After refactor, make sure that the tests pass by using these two commands
+  //  ./gradlew test --tests PortfolioManagerApplicationTest.readTradesFromJson
+  //  ./gradlew test --tests PortfolioManagerApplicationTest.mainReadFile
+  public static List<PortfolioTrade> readTradesFromJson(String filename) throws IOException, URISyntaxException {
+    File inputfile = resolveFileFromResources(filename);
+    PortfolioTrade[] portfolioTrades = getObjectMapper().readValue(inputfile, PortfolioTrade[].class);
+    return List.of(portfolioTrades);
+  }
 
 
+  // TODO:
+  //  Build the Url using given parameters and use this function in your code to cann the API.
+  public static String prepareUrl(PortfolioTrade trade, LocalDate endDate, String token) {
+    String url = "https://api.tiingo.com/tiingo/daily/" + trade.getSymbol() + "/prices?startDate=" + trade.getPurchaseDate() + "&endDate=" + endDate + "&token=" + token;
+    System.out.println(url);
+    return url;
+  }
 
+  
   public static void main(String[] args) throws Exception {
     Thread.setDefaultUncaughtExceptionHandler(new UncaughtExceptionHandler());
     ThreadContext.put("runId", UUID.randomUUID().toString());
-
-    printJsonObject(mainReadFile(args));
-
-
-
+    printJsonObject(mainReadQuotes(args));
   }
 }
 
