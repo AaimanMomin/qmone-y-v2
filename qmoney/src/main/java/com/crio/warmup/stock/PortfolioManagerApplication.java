@@ -29,7 +29,11 @@ import org.springframework.web.client.RestTemplate;
 
 public class PortfolioManagerApplication {
 
-  static String token = "3bb82ac1aacd7503b2bd142f9c65ade7b5249b49";
+  private static String token = "3bb82ac1aacd7503b2bd142f9c65ade7b5249b49";
+
+  public static String getToken() {
+    return token;
+}
 
   private static String readFileAsString(String filename) throws UnsupportedEncodingException, IOException, URISyntaxException {
     return new String(Files.readAllBytes(resolveFileFromResources(filename).toPath()), "UTF-8");
@@ -74,12 +78,6 @@ public class PortfolioManagerApplication {
   // Note:
   // 1. You may need to copy relevant code from #mainReadQuotes to parse the Json.
   // 2. Remember to get the latest quotes from Tiingo API.
-
-
-
-
-
-
 
 
 
@@ -219,8 +217,7 @@ public class PortfolioManagerApplication {
     return (candles != null && !candles.isEmpty()) ? candles.get(candles.size() -1).getClose() : 0.0;
   }
 
-
-  public static List<Candle> fetchCandles(LocalDate endDate, PortfolioTrade trade) {
+  public static List<Candle> fetchCandles(PortfolioTrade trade, LocalDate endDate, String token) {
     String url = prepareUrl(trade, endDate, token);
     RestTemplate restTemplate = new RestTemplate();
     TiingoCandle[] response = restTemplate.getForObject(url, TiingoCandle[].class);
@@ -234,7 +231,7 @@ public class PortfolioManagerApplication {
     
         List<AnnualizedReturn> returnsList = new ArrayList<>();
         for(PortfolioTrade trade : trades){
-          List<Candle> candles = fetchCandles(endDate, trade);
+          List<Candle> candles = fetchCandles(trade, endDate, token);
           if(candles != null && !candles.isEmpty()){
             double openPrice = getOpeningPriceOnStartDate(candles);
             double closePrice = getClosingPriceOnEndDate(candles);
@@ -277,7 +274,6 @@ public class PortfolioManagerApplication {
   }
 
 
-
   public static void main(String[] args) throws Exception {
     Thread.setDefaultUncaughtExceptionHandler(new UncaughtExceptionHandler());
     ThreadContext.put("runId", UUID.randomUUID().toString());
@@ -285,6 +281,7 @@ public class PortfolioManagerApplication {
     printJsonObject(mainCalculateSingleReturn(args));
 
   }
+
 
 }
 
