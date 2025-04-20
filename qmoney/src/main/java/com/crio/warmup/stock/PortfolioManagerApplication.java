@@ -29,7 +29,7 @@ import org.springframework.web.client.RestTemplate;
 
 public class PortfolioManagerApplication {
 
-  private static String token = "3bb82ac1aacd7503b2bd142f9c65ade7b5249b49";
+  static String token = "3bb82ac1aacd7503b2bd142f9c65ade7b5249b49";
 
   private static String readFileAsString(String filename) throws UnsupportedEncodingException, IOException, URISyntaxException {
     return new String(Files.readAllBytes(resolveFileFromResources(filename).toPath()), "UTF-8");
@@ -285,5 +285,6 @@ public class PortfolioManagerApplication {
     printJsonObject(mainCalculateSingleReturn(args));
 
   }
+
 }
 
