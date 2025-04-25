@@ -8,6 +8,7 @@ import com.crio.warmup.stock.dto.AnnualizedReturn;
 import com.crio.warmup.stock.dto.Candle;
 import com.crio.warmup.stock.dto.PortfolioTrade;
 import com.crio.warmup.stock.dto.TiingoCandle;
+import com.crio.warmup.stock.quotes.StockQuotesService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -24,18 +25,27 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import org.springframework.web.client.RestTemplate;
+import com.crio.warmup.stock.quotes.StockQuotesService;
 
 public class PortfolioManagerImpl implements PortfolioManager {
 
   private static String token = "3bb82ac1aacd7503b2bd142f9c65ade7b5249b49";
-  private final RestTemplate restTemplate;
+  private RestTemplate restTemplate;
+  private StockQuotesService stockQuoteService;
 
-
-  // Caution: Do not delete or modify the constructor, or else your build will break!
-  // This is absolutely necessary for backward compatibility
+  @Deprecated
   protected PortfolioManagerImpl(RestTemplate restTemplate) {
     this.restTemplate = restTemplate;
   }
+
+ 
+  // Caution: Do not delete or modify the constructor, or else your build will break!
+  // This is absolutely necessary for backward compatibility
+
+  
+  public PortfolioManagerImpl(StockQuotesService stockQuoteService) {
+    this.stockQuoteService = stockQuoteService;
+  } 
 
 
   //TODO: CRIO_TASK_MODULE_REFACTOR
@@ -74,9 +84,7 @@ public class PortfolioManagerImpl implements PortfolioManager {
 
   public List<Candle> getStockQuote(String symbol, LocalDate from, LocalDate to)
       throws JsonProcessingException {
-        String url = buildUri(symbol, from, to);
-        TiingoCandle[] candles = restTemplate.getForObject(url, TiingoCandle[].class);
-     return candles != null ? Arrays.asList(candles) : new ArrayList<>();
+        return stockQuoteService.getStockQuote(symbol, from, to);
   }
 
   protected String buildUri(String symbol, LocalDate startDate, LocalDate endDate) {
@@ -89,7 +97,7 @@ public class PortfolioManagerImpl implements PortfolioManager {
       LocalDate endDate) {
     // TODO Auto-generated method stub
     List<AnnualizedReturn> annualizedReturnsList = new ArrayList<>();
-
+    System.out.println(portfolioTrades);
       for(PortfolioTrade trade : portfolioTrades){
         List<Candle> candles;
         try{
@@ -110,4 +118,12 @@ public class PortfolioManagerImpl implements PortfolioManager {
       return annualizedReturnsList.stream().sorted(getComparator()).collect(Collectors.toList());
   
   }
+
+
+  // ¶TODO: CRIO_TASK_MODULE_ADDITIONAL_REFACTOR
+  //  Modify the function #getStockQuote and start delegating to calls to
+  //  stockQuoteService provided via newly added constructor of the class.
+  //  You also have a liberty to completely get rid of that function itself, however, make sure
+  //  that you do not delete the #getStockQuote function.
+
 }
