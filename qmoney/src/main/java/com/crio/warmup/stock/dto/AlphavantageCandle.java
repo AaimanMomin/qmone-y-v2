@@ -56,7 +56,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
   @Override
   public String toString() {
-    return "TiingoCandle{"
+    return "AlphavantageCandle{"
             + "open=" + open
             + ", close=" + close
             + ", high=" + high

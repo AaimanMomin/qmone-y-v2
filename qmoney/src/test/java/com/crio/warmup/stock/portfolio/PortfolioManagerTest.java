@@ -84,7 +84,7 @@ class PortfolioManagerTest {
       throws Exception {
     //given
     String moduleToRun = null;
-    //moduleToRun = "REFACTOR";
+    moduleToRun = "REFACTOR";
 
     moduleToRun = "ADDITIONAL_REFACTOR";
 
@@ -101,7 +101,7 @@ class PortfolioManagerTest {
     PortfolioTrade trade3 = new PortfolioTrade("MSFT", 20, LocalDate.parse("2019-01-02"));
     List<PortfolioTrade> portfolioTrades = Arrays
         .asList(new PortfolioTrade[]{trade1, trade2, trade3});
-        System.out.println(portfolioTrades);
+
     if (moduleToRun.equals("ADDITIONAL_REFACTOR")) {
       portfolioManager = new PortfolioManagerImpl(stockQuotesService);
       Mockito.doReturn(getCandles(aaplQuotes))

@@ -31,7 +31,7 @@ import org.springframework.web.client.RestTemplate;
 
 public class PortfolioManagerApplication {
 
-  private static String token = "3bb82ac1aacd7503b2bd142f9c65ade7b5249b49";
+  private static String token = "df8109fdd82c242ba9f4c25323826a1bb539d247";
 
   public static String getToken() {
     return token;
@@ -306,5 +306,6 @@ public class PortfolioManagerApplication {
     Thread.setDefaultUncaughtExceptionHandler(new UncaughtExceptionHandler());
     ThreadContext.put("runId", UUID.randomUUID().toString());
   }
+
 }
 
